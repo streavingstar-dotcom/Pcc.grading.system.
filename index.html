@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grades Management System</title>
+    <style>
+        :root {
+            /* New Color Palette: Navy Blue & Grey */
+            --primary-color: #1a252f;       /* Dark Navy */
+            --secondary-color: #3498db;     /* Bright Blue */
+            --accent-color: #e74c3c;        /* Red for Delete */
+            --light-bg: #f4f7f6;            /* Light Grey Background */
+            --border-color: #ddd;           /* Light Grey Borders */
+            --text-color: #333;             /* Dark Text */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Header Styling */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border-bottom: 4px solid var(--primary-color);
+        }
+
+        .header h1 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Container & Form */
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-wrapper label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Buttons */
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+            margin-top: auto; /* Align with inputs */
+            height: 42px; /* Match input height roughly */
+        }
+
+        .btn-save { background-color: var(--secondary-color); }
+        .btn-save:hover { background-color: #2980b9; }
+
+        .btn-clear { background-color: #95a5a6; }
+        .btn-clear:hover { background-color: #7f8c8d; }
+
+        .btn-print { background-color: var(--primary-color); margin-left: auto; }
+        .btn-print:hover { background-color: #000; }
+
+        .btn-edit { background-color: #f39c12; margin-right: 5px; padding: 5px 10px; font-size: 0.8rem; }
+        .btn-edit:hover { background-color: #d35400; }
+        
+        .btn-delete { background-color: var(--accent-color); padding: 5px 10px; font-size: 0.8rem; }
+        .btn-delete:hover { background-color: #c0392b; }
+
+        /* Table Styling */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        tr:nth-child(even) { background-color: #f8f9fa; }
+        tr:hover { background-color: #eef2f3; }
+
+        .total-row {
+            font-weight: bold;
+            background-color: #e8f6f3;
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background-color: white; padding: 0; }
+            .container { box-shadow: none; border: none; width: 100%; max-width: 100%; }
+            .input-group, .btn-print, .btn-edit, .btn-delete { display: none !important; }
+            th { background-color: #ddd !important; color: black !important; -webkit-print-color-adjust: exact; }
+            .header { border-bottom: 2px solid black; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Student Grades Sheet</h1>
+    </div>
+
+    <div class="container">
+        <!-- Hidden ID for editing -->
+        <input type="hidden" id="studentId">
+
+        <!-- Input Section -->
+        <div class="input-group">
+            <div class="input-wrapper">
+                <label>Student Name</label>
+                <input type="text" id="name" placeholder="Full Name">
+            </div>
+            <div class="input-wrapper">
+                <label>IT ELEC 5</label>
+                <input type="number" id="itelec5" placeholder="0-100" min="0" max="100">
+            </div>
+            <div class="input-wrapper">
+                <label>PATHFIT 2</label>
+                <input type="number" id="pathfit2" placeholder="0-100" min="0" max="100">
+            </div>
+            <div class="input-wrapper">
+                <label>CWTS</label>
+                <input type="number" id="cwts" placeholder="0-100" min="0" max="100">
+            </div>
+            <div class="input-wrapper">
+                <label>CAP 1</label>
+                <input type="number" id="cap1" placeholder="0-100" min="0" max="100">
+            </div>
+            <div class="input-wrapper">
+                <label>CAP 2</label>
+                <input type="number" id="cap2" placeholder="0-100" min="0" max="100">
+            </div>
+            
+            <button class="btn-save" onclick="saveStudent()" id="saveBtn">Add Student</button>
+            <button class="btn-clear" onclick="clearFields()">Clear</button>
+            <button class="btn-print" onclick="window.print()">Print Sheet</button>
+        </div>
+
+        <!-- Table Section -->
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>IT ELEC 5</th>
+                        <th>PATHFIT 2</th>
+                        <th>CWTS</th>
+                        <th>CAP 1</th>
+                        <th>CAP 2</th>
+                        <th>Average</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Rows will be added here -->
+                </tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td>Class Average</td>
+                        <td id="avg1">-</td>
+                        <td id="avg2">-</td>
+                        <td id="avg3">-</td>
+                        <td id="avg4">-</td>
+                        <td id="avg5">-</td>
+                        <td id="avgTotal">-</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let students = JSON.parse(localStorage.getItem("students")) || [];
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem("students", JSON.stringify(students));
+            } catch (e) {
+                alert("Storage full! Please delete some students.");
+            }
+        }
+
+        function calculateAverage(s1, s2, s3, s4, s5) {
+            return ((s1 + s2 + s3 + s4 + s5) / 5).toFixed(2);
+        }
+
+        function saveStudent() {
+            const idField = document.getElementById("studentId").value;
+            const name = document.getElementById("name").value.trim();
+            const s1 = parseFloat(document.getElementById("itelec5").value);
+            const s2 = parseFloat(document.getElementById("pathfit2").value);
+            const s3 = parseFloat(document.getElementById("cwts").value);
+            const s4 = parseFloat(document.getElementById("cap1").value);
+            const s5 = parseFloat(document.getElementById("cap2").value);
+
+            // Validation
+            if (!name) {
+                alert("Please enter a student name.");
+                return;
+            }
+            if (isNaN(s1) || isNaN(s2) || isNaN(s3) || isNaN(s4) || isNaN(s5)) {
+                alert("Please enter valid numbers for all grades.");
+                return;
+            }
+            if (s1 < 0 || s1 > 100 || s2 < 0 || s2 > 100 || s3 < 0 || s3 > 100 || s4 < 0 || s4 > 100 || s5 < 0 || s5 > 100) {
+                alert("Grades must be between 0 and 100.");
+                return;
+            }
+
+            const average = calculateAverage(s1, s2, s3, s4, s5);
+
+            if (idField) {
+                // Update existing
+                const index = students.findIndex(s => s.id == idField);
+                students[index] = { id: idField, name, s1, s2, s3, s4, s5, average };
+                document.getElementById("saveBtn").innerText = "Add Student";
+                document.getElementById("saveBtn").style.backgroundColor = "var(--secondary-color)";
+            } else {
+                // Add new
+                const newStudent = {
+                    id: Date.now(),
+                    name,
+                    s1,
+                    s2,
+                    s3,
+                    s4,
+                    s5,
+                    average
+                };
+                students.push(newStudent);
+            }
+
+            saveToStorage();
+            renderTable();
+            clearFields();
+        }
+
+        function renderTable() {
+            const tableBody = document.getElementById("tableBody");
+            tableBody.innerHTML = "";
+            
+            // Calculate Class Averages
+            let sum1 = 0, sum2 = 0, sum3 = 0, sum4 = 0, sum5 = 0, totalAvg = 0;
+
+            students.forEach(student => {
+                sum1 += student.s1;
+                sum2 += student.s2;
+                sum3 += student.s3;
+                sum4 += student.s4;
+                sum5 += student.s5;
+                totalAvg += parseFloat(student.average);
+
+                tableBody.innerHTML += `
+                    <tr>
+                        <td style="text-align:left; font-weight:500;">${student.name}</td>
+                        <td>${student.s1}</td>
+                        <td>${student.s2}</td>
+                        <td>${student.s3}</td>
+                        <td>${student.s4}</td>
+                        <td>${student.s5}</td>
+                        <td style="font-weight:bold; color:var(--secondary-color);">${student.average}</td>
+                        <td>
+                            <button class="btn-edit" onclick="editStudent(${student.id})">Edit</button>
+                            <button class="btn-delete" onclick="deleteStudent(${student.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Update Footer Averages
+            if (students.length > 0) {
+                document.getElementById("avg1").innerText = (sum1 / students.length).toFixed(2);
+                document.getElementById("avg2").innerText = (sum2 / students.length).toFixed(2);
+                document.getElementById("avg3").innerText = (sum3 / students.length).toFixed(2);
+                document.getElementById("avg4").innerText = (sum4 / students.length).toFixed(2);
+                document.getElementById("avg5").innerText = (sum5 / students.length).toFixed(2);
+                document.getElementById("avgTotal").innerText = (totalAvg / students.length).toFixed(2);
+            } else {
+                document.getElementById("avg1").innerText = "-";
+                document.getElementById("avg2").innerText = "-";
+                document.getElementById("avg3").innerText = "-";
+                document.getElementById("avg4").innerText = "-";
+                document.getElementById("avg5").innerText = "-";
+                document.getElementById("avgTotal").innerText = "-";
+            }
+        }
+
+        function editStudent(id) {
+            const student = students.find(s => s.id == id);
+            document.getElementById("studentId").value = student.id;
+            document.getElementById("name").value = student.name;
+            document.getElementById("itelec5").value = student.s1;
+            document.getElementById("pathfit2").value = student.s2;
+            document.getElementById("cwts").value = student.s3;
+            document.getElementById("cap1").value = student.s4;
+            document.getElementById("cap2").value = student.s5;
+
+            // Change button style to indicate update mode
+            const btn = document.getElementById("saveBtn");
+            btn.innerText = "Update Student";
+            btn.style.backgroundColor = "#f39c12"; // Orange color
+        }
+
+        function deleteStudent(id) {
+            if (confirm("Are you sure you want to delete this student?")) {
+                students = students.filter(student => student.id != id);
+                saveToStorage();
+                renderTable();
+            }
+        }
+
+        function clearFields() {
+            document.getElementById("studentId").value = "";
+            document.getElementById("name").value = "";
+            document.getElementById("itelec5").value = "";
+            document.getElementById("pathfit2").value = "";
+            document.getElementById("cwts").value = "";
+            document.getElementById("cap1").value = "";
+            document.getElementById("cap2").value = "";
+            
+            // Reset button to Add mode
+            const btn = document.getElementById("saveBtn");
+            btn.innerText = "Add Student";
+            btn.style.backgroundColor = "var(--secondary-color)";
+        }
+
+        // Initial render
+        renderTable();
+    </script>
+</body>
